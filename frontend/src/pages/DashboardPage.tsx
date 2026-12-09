@@ -264,7 +264,7 @@ export function DashboardPage() {
           value={
             mkt.citationFaithfulnessPct !== null ? `${mkt.citationFaithfulnessPct.toFixed(1)}%` : '—'
           }
-          subtext={mkt.citationSummaryLabel || 'Claims verified against MongoDB Evidence records'}
+          subtext={mkt.citationSummaryLabel || 'Claims verified against stored source evidence'}
           tone="positive"
           icon={<ShieldCheck className="h-4 w-4" />}
         />
@@ -584,7 +584,7 @@ export function DashboardPage() {
       <Card>
         <SectionHeader
           title="Multi-Agent Research Runs Ledger"
-          subtitle="Runs created via POST /api/research/execute — click any run to inspect or shock-test."
+          subtitle="Completed multi-agent evaluations — click any run to inspect the thesis or shock-test it."
           action={
             <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
               <History className="h-3.5 w-3.5" />

@@ -148,14 +148,14 @@ export function MarketShockPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-100">
           Live Market Shock Room{' '}
-          <span className="ml-1 rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 font-mono text-xs font-normal text-amber-300">
-            POST /api/research/:runId/shock
+          <span className="ml-1 rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 text-xs font-medium text-amber-300">
+            Live Reassessment Simulator
           </span>
         </h1>
         <p className="mt-1 text-xs text-slate-400">
           Inject real macro shocks, unverified rumours, or poisoned documents into an existing
-          research run to test <span className="font-mono">manipulationGuard</span> and live
-          before/after reassessment.
+          research run to test our Manipulation &amp; Injection Shield and compare before/after
+          forecasts live.
         </p>
       </div>
 
@@ -192,7 +192,7 @@ export function MarketShockPage() {
         <Card className="lg:col-span-5">
           <SectionHeader
             title="Inject Shock Into Research Run"
-            subtitle="Presets sync with GET /api/feed/shock-presets when backend is live."
+            subtitle="Load pre-built stress scenarios or paste your own news, filing, or rumour below."
           />
 
           <div className="mb-4 space-y-1.5">

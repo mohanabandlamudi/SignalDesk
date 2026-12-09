@@ -603,7 +603,7 @@ export function CompanyResearchPage() {
       <div className={`grid gap-6 ${report ? 'lg:grid-cols-2' : ''}`}>
         <Card>
           <SectionHeader
-            title={`${normalizedSymbol}.NS Price Trajectory (GET /api/market-data)`}
+            title={`${normalizedSymbol}.NS Price Trajectory`}
             subtitle={
               displayLastPrice > 0
                 ? `Last Price: ₹${displayLastPrice.toFixed(1)} · 30d: ${formatSignedPct(
@@ -707,8 +707,8 @@ export function CompanyResearchPage() {
       {report && (
         <Card>
           <SectionHeader
-            title="Verified Citations (MongoDB Evidence Ledger)"
-            subtitle="Any citation ID not present in verified run evidence is automatically stripped by the backend."
+            title="Verified Citations & Source Evidence"
+            subtitle="Any claim without a matching verified source record is automatically filtered out before reporting."
             action={
               <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs">
                 {(['ALL', 'VERIFIED', 'FLAGGED'] as const).map((tab) => (
@@ -845,11 +845,11 @@ export function CompanyResearchPage() {
         </Card>
       )}
 
-      {/* Screened News & Social Feed (GET/POST /api/feed) */}
+      {/* Screened News & Social Feed */}
       <Card>
         <SectionHeader
-          title={`Live Feed & Manipulation Guard (${normalizedSymbol})`}
-          subtitle="Every incoming feed item is screened by manipulationGuard.service before agents can read it."
+          title={`Live Feed & Manipulation Shield (${normalizedSymbol})`}
+          subtitle="Every incoming news item, filing, or social post is screened before AI analysts read it."
         />
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -900,7 +900,7 @@ export function CompanyResearchPage() {
             onSubmit={handleAddFeed}
             className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 text-xs"
           >
-            <div className="font-semibold text-slate-200">Submit Feed Item (POST /api/feed)</div>
+            <div className="font-semibold text-slate-200">Submit News, Filing, or Rumour to Screen</div>
             <div>
               <label htmlFor="feed-title" className="mb-1 block text-slate-400">
                 Headline

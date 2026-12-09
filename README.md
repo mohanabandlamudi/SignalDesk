@@ -18,7 +18,7 @@ signaldesk/
 │   │   └── types/          # Shared TypeScript interfaces aligned with backend models
 │   ├── vercel.json         # SPA rewrite rules for Vercel deployment
 │   └── package.json
-├── backend/                # Node.js + Express + MongoDB + OpenAI multi-agent engine
+├── SignalDesk-backend      # Express + MongoDB + OpenAI backend service (linked repo / PORT 4000)
 └── .env.example
 ```
 

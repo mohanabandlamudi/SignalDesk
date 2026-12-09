@@ -252,7 +252,7 @@ export function PortfolioPage() {
         <Card>
           <SectionHeader
             title="Risk-Checked Paper Trade"
-            subtitle="POST /api/portfolio/trade — enforces 20% stock, 35% sector & 10% cash limits."
+            subtitle={`Enforces ${pf.limits.maxSingleStockPct}% stock, ${pf.limits.maxSectorPct}% sector & ${pf.limits.minCashBufferPct}% min cash limits automatically.`}
             action={<ArrowLeftRight className="h-4 w-4 text-emerald-400" />}
           />
 
@@ -583,7 +583,7 @@ export function PortfolioPage() {
       <Card>
         <SectionHeader
           title="Recent Paper Trades Ledger"
-          subtitle="Executed and risk-checked simulated trades recorded by MongoDB."
+          subtitle="Executed and risk-checked simulated trades persisted in your paper portfolio."
         />
         {!pf.recentTrades || pf.recentTrades.length === 0 ? (
           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-5 text-center text-xs text-slate-400">

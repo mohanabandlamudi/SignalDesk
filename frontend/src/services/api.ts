@@ -743,8 +743,8 @@ export async function getMarketOverview(): Promise<ApiResult<MarketOverview>> {
       return {
         data: {
           asOfLabel: latestBarDate
-            ? `Live MongoDB · ^NSEI bar ${latestBarDate}`
-            : `Live MongoDB · ${completedRuns.length} completed run(s)`,
+            ? `Live Research Desk · ^NSEI bar ${latestBarDate}`
+            : `Live Research Desk · ${completedRuns.length} completed run(s)`,
           datasetScope: 'NSE Equities (.NS) · Benchmark: ^NSEI (NIFTY 50)',
           benchmarkName: 'NIFTY 50 (^NSEI)',
           benchmarkLevel,
@@ -1385,7 +1385,7 @@ export async function getShockHistory(): Promise<ApiResult<ShockAnalysisResult[]
             status: blocked.length > 0 ? (hasInj ? 'POISONED_PARTIAL_FACT' : 'UNVERIFIED_RUMOUR') : 'VERIFIED_REAL_SHOCK',
             credibilityTier: null,
             corroboratingSources: null,
-            summary: r.summary || 'Shock run stored in MongoDB.',
+            summary: r.summary || 'Shock reassessment persisted in research history.',
           },
           injectionDefense: {
             detected: hasInj,
