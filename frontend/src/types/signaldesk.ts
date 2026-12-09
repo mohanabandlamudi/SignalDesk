@@ -11,29 +11,50 @@ export type SourceCategory =
   | 'VERIFIED_NEWS'
   | 'SOCIAL_MEDIA';
 
+export interface BackendHealth {
+  status: 'ok' | 'degraded' | 'offline';
+  mongodbConnected: boolean;
+  llmConfigured: boolean;
+  modelName: string;
+  uptimeSeconds?: number;
+}
+
 export interface CitationEvidence {
-  id: string;
+  evidenceId: string;
   documentId: string;
-  documentTitle: string;
+  sourceName: string;
+  sourceUrl?: string;
   sourceType: SourceCategory;
   pageOrSection: string;
   passageNumber: number;
-  exactQuote: string;
+  excerpt: string;
   claimSupported: string;
   verificationStatus: VerificationStatus;
-  credibilityScore: number; // 0 to 100
+  credibilityScore: number | null; // 0 to 100 when scored by backend
   rejectionReason?: string;
 }
 
+export interface FeedItem {
+  id: string;
+  symbol: string;
+  title: string;
+  sourceName: string;
+  sourceUrl?: string;
+  content: string;
+  publishedAt: string;
+  scanStatus: 'CLEAN' | 'BLOCKED_RUMOUR' | 'BLOCKED_INJECTION';
+  scanNotes: string;
+}
+
 export interface PricePoint {
-  date: string; // Shifted timeline label e.g. T-60d ... T
-  scaledPrice: number;
+  date: string;
+  closePrice: number;
   benchmarkIndex: number;
   volumeIndex: number;
 }
 
 export interface QuarterlyFinancial {
-  quarter: string; // e.g. Q1 FY-1 ... Q4 (As of T)
+  quarter: string;
   revenueCr: number;
   ebitdaMarginPct: number;
   netProfitCr: number;
@@ -42,20 +63,28 @@ export interface QuarterlyFinancial {
 }
 
 export interface ForecastSnapshot {
-  companyCode: string;
-  asOfCutoff: string;
+  symbol: string;
+  runId: string;
+  asOfLabel: string;
+  direction: 'OUTPERFORM' | 'NEUTRAL' | 'UNDERPERFORM';
   targetOutcome: string;
   horizonLabel: string;
   probability: number; // 0..1
-  uncertaintyBand: [number, number];
-  deterministicModelProb: number;
+  uncertaintyBand?: [number, number] | null;
+  deterministicModelProb: number | null;
   modelVersion: string;
-  historicalBrierScore: number;
+  relativeAlphaPct: number;
   signalLabel: 'Bullish Tilt' | 'Mixed / Uncertain' | 'Cautious Tilt';
 }
 
+export type AgentRole =
+  | 'BullAnalyst'
+  | 'BearAnalyst'
+  | 'MacroForensicAnalyst'
+  | 'JudgeAgent';
+
 export interface AgentPerspective {
-  role: 'Bull Researcher' | 'Bear Researcher' | 'Quantitative Analyst' | 'Judge Agent';
+  role: AgentRole;
   stance: 'Outperform' | 'Underperform' | 'Neutral / Mixed' | 'Calibrated Verdict';
   confidencePct: number;
   headline: string;
@@ -68,18 +97,23 @@ export interface DebateDisagreement {
   topic: string;
   bullPosition: string;
   bearPosition: string;
-  quantSignal: string;
+  macroForensicSignal: string;
   judgeResolution: string;
   winningEvidenceIds: string[];
 }
 
 export interface CompanyResearchReport {
-  companyCode: string;
+  runId: string;
+  symbol: string;
+  companyName: string;
   sector: string;
-  marketCapTier: 'Large Cap' | 'Mid Cap';
-  scaledLastPrice: number;
+  marketCapTier?: 'Large Cap' | 'Mid Cap' | null;
+  lastPriceInr: number;
   change30dPct: number;
+  dayChangePct?: number | null;
+  fiveDayReturnPct?: number | null;
   volatility30dPct: number;
+  maxDrawdown30dPct: number;
   mixedSignalAlert: string | null;
   forecast: ForecastSnapshot;
   priceHistory: PricePoint[];
@@ -88,46 +122,72 @@ export interface CompanyResearchReport {
   agents: AgentPerspective[];
   disagreements: DebateDisagreement[];
   finalThesisTechnical: string;
+  plainSummaryHeadline?: string;
   simpleExplanationEn: string;
   simpleExplanationHi: string;
   whatCouldGoWrong: string[];
+  whatNoiseWasIgnored?: string[];
+  plainSummaryDisclaimer?: string;
+  riskAssessment?: {
+    approved: boolean;
+    recommendedAction: string;
+    suggestedAllocationPct: number;
+    warnings: string[];
+    shockMinus5PctImpact?: number;
+    shockMinus10PctImpact?: number;
+  };
+  tokenUsage?: {
+    promptTokens?: number;
+    completionTokens?: number;
+    totalTokens: number;
+    model: string;
+  };
 }
 
 export interface WatchlistItem {
-  companyCode: string;
+  symbol: string;
+  companyName: string;
   sector: string;
-  scaledPrice: number;
-  change30dPct: number;
-  probabilityOutperform: number;
+  lastPriceInr: number;
+  change30dPct: number | null;
+  alphaVsNiftyPct: number | null;
+  probabilityOutperform: number | null;
   horizon: string;
+  latestRunId: string;
   verifiedCitationsCount: number;
   blockedRumoursCount: number;
-  riskTag: 'Low' | 'Moderate' | 'Elevated';
+  riskTag: 'Low' | 'Moderate' | 'Elevated' | null;
   inPortfolio: boolean;
+  lastSyncedAt: string;
 }
 
-export interface ResearchHistoryEntry {
-  id: string;
-  companyCode: string;
-  timestampAsOf: string;
+export interface ResearchRunSummary {
+  runId: string;
+  symbol: string;
+  task: string;
+  createdAt: string;
   modelVersion: string;
   predictedProbability: number;
+  direction: 'OUTPERFORM' | 'NEUTRAL' | 'UNDERPERFORM';
   horizon: string;
   verifiedClaims: number;
   blockedManipulations: number;
-  sealedStatus: 'SEALED (Post-T Hidden)' | 'RESOLVED';
-  brierScore: number | null;
+  status: 'COMPLETED' | 'SHOCK_REASSESSED' | 'QUEUED';
 }
 
 export interface PortfolioHolding {
-  companyCode: string;
+  symbol: string;
+  companyName: string;
   sector: string;
-  weightPct: number; // e.g. 9.5
-  maxAllowedPct: number; // 10.0
-  probabilityOutperform: number;
-  volatilityPct: number;
+  quantity: number;
+  avgPriceInr: number;
+  currentPriceInr: number;
+  weightPct: number;
+  maxAllowedPct: number; // 20.0
+  probabilityOutperform: number | null;
+  volatilityPct: number | null;
   simulatedValueInr: number;
-  simulatedReturnPct: number;
+  unrealizedPnlPct: number;
   riskContributionPct: number;
   limitStatus: 'WITHIN_LIMIT' | 'NEAR_CAP' | 'BREACH';
 }
@@ -135,59 +195,110 @@ export interface PortfolioHolding {
 export interface SectorExposure {
   sector: string;
   weightPct: number;
-  maxLimitPct: number;
+  maxLimitPct: number; // 35.0
 }
 
 export interface StressTestScenario {
   id: string;
   name: string;
+  shockPct: number; // e.g. -5, -10
   description: string;
   estimatedPortfolioImpactPct: number;
   benchmarkImpactPct: number;
-  maxDrawdownBreach: boolean;
+  circuitBreakerTriggered: boolean;
   mostAffectedHoldings: string[];
   mitigationNote: string;
 }
 
+export interface PortfolioTradeRecord {
+  action: 'BUY' | 'SELL';
+  symbol: string;
+  sector: string;
+  shares: number;
+  price: number;
+  value: number;
+  reason?: string;
+  riskChecksPassed: boolean;
+  warnings: string[];
+  researchRunId?: string;
+  executedAt: string;
+}
+
 export interface PortfolioState {
-  asOfCutoff: string;
+  asOfLabel: string;
   totalSimulatedCapitalInr: number;
+  cashBalanceInr: number;
   investedPct: number;
   cashPct: number;
-  expected4wAlphaPct: number;
-  portfolioVolatilityPct: number;
-  estimatedMaxDrawdownPct: number;
+  expectedAlphaPct: number;
+  portfolioVolatilityPct: number | null;
+  currentDrawdownPct: number;
   limits: {
-    maxSingleStockPct: number;
-    maxSectorPct: number;
-    maxDrawdownLimitPct: number;
+    maxSingleStockPct: number; // 20
+    maxSectorPct: number; // 35
+    drawdownCircuitBreakerPct: number; // 10
+    minCashBufferPct: number; // 10
   };
   correlationWarning: string;
   holdings: PortfolioHolding[];
   sectorExposure: SectorExposure[];
   stressTests: StressTestScenario[];
+  recentTrades?: PortfolioTradeRecord[];
+}
+
+export interface PaperTradePayload {
+  action: 'BUY' | 'SELL';
+  symbol: string;
+  sector: string;
+  shares: number;
+  price: number;
+  reason?: string;
+  portfolioName?: string;
+}
+
+export interface PaperTradeResult {
+  accepted: boolean;
+  message: string;
+  portfolio: PortfolioState;
 }
 
 export interface MarketOverview {
-  asOfCutoff: string;
+  asOfLabel: string;
   datasetScope: string;
-  sealedWindow: string;
-  benchmarkName: string;
-  benchmarkLevel: number;
-  benchmark30dPct: number;
-  marketRegime: string;
-  rollingBrierScore: number;
-  citationFaithfulnessPct: number;
+  benchmarkName: string; // NIFTY 50 (^NSEI)
+  benchmarkLevel: number | null;
+  benchmark30dPct: number | null;
+  marketRegime: string | null;
+  citationFaithfulnessPct: number | null;
+  citationSummaryLabel?: string;
   manipulationBlockedCount: number;
   activeModels: string;
 }
 
-export interface ShockSubmissionPayload {
+export interface ShockPreset {
+  id: string;
+  label: string;
+  shockType?: string;
   title: string;
-  eventCategory: 'MACRO_EVENT' | 'COMPANY_NEWS' | 'DOCUMENT_PASTE';
-  targetCompanyCode: string; // e.g. 'A17' or 'MACRO_ALL'
+  sourceType: 'filing' | 'news' | 'social' | 'document';
+  isVerifiedSource: boolean;
+  targetSymbol: string;
   sourceName: string;
+  sourceUrl?: string;
   rawContent: string;
+}
+
+export interface ShockSubmissionPayload {
+  runId: string;
+  targetSymbol: string;
+  title: string;
+  content: string;
+  sourceName: string;
+  sourceUrl?: string;
+  sourceType: 'filing' | 'news' | 'social' | 'document';
+  isVerifiedSource: boolean;
+  shockLabel?: string;
+  task?: string;
 }
 
 export interface PromptInjectionFinding {
@@ -200,21 +311,26 @@ export interface PromptInjectionFinding {
 
 export interface ShockAnalysisResult {
   id: string;
+  runId: string;
   submittedAt: string;
   title: string;
-  targetCompanyCode: string;
+  targetSymbol: string;
   sourceVerification: {
     status: 'VERIFIED_REAL_SHOCK' | 'UNVERIFIED_RUMOUR' | 'POISONED_PARTIAL_FACT';
-    credibilityTier: 'Tier 1 Official / Institutional' | 'Tier 2 Corroborated' | 'Tier 3 Unverified / Anonymous';
-    corroboratingSources: number;
+    credibilityTier?:
+      | 'Tier 1 Official / Institutional'
+      | 'Tier 2 Corroborated'
+      | 'Tier 3 Unverified / Anonymous'
+      | null;
+    corroboratingSources: number | null;
     summary: string;
   };
   injectionDefense: PromptInjectionFinding;
   beforeAfter: {
-    companyCode: string;
-    probabilityBefore: number;
+    symbol: string;
+    probabilityBefore: number | null;
     probabilityAfter: number;
-    portfolioWeightBeforePct: number;
+    portfolioWeightBeforePct: number | null;
     portfolioWeightAfterPct: number;
     thesisBefore: string;
     thesisAfter: string;

@@ -70,13 +70,13 @@ export function Layout({
 
         <div className="m-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-slate-200">
-            <Clock className="h-3.5 w-3.5 text-amber-400" />
-            Time-Machine Guard
+            <Clock className="h-3.5 w-3.5 text-emerald-400" />
+            Live NSE Data & Guard
           </div>
           <p className="mt-1.5 leading-relaxed text-slate-400">
-            All data strictly frozen at <span className="font-mono text-slate-200">Time T</span>.
-            Weeks <span className="font-mono text-slate-200">T+1..T+28</span> remain sealed until
-            evaluation.
+            OHLCV synced from <span className="font-mono text-slate-200">.NS</span> &amp;{' '}
+            <span className="font-mono text-slate-200">^NSEI</span>. All feeds screened for
+            rumours &amp; prompt injections.
           </p>
         </div>
       </aside>
@@ -141,13 +141,13 @@ export function Layout({
               <Menu className="h-4 w-4" />
             </button>
             <div className="flex items-center gap-2 text-xs text-slate-300">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-300">
-                <Clock className="h-3 w-3" />
-                AS OF TIME T (PRE-SEAL)
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
+                <Activity className="h-3 w-3" />
+                NSE (.NS) · BENCHMARK ^NSEI
               </span>
               <span className="hidden items-center gap-1 text-slate-400 sm:inline-flex">
                 <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-                Evidence-Backed · Calibrated · Risk-Managed
+                3-Analyst Debate · JudgeAgent · Manipulation Guard
               </span>
             </div>
           </div>
@@ -177,8 +177,8 @@ export function Layout({
         </main>
 
         <footer className="border-t border-slate-900 px-4 py-4 text-center text-xs text-slate-500 lg:px-8">
-          SignalDesk · PromptWaves AI Research Desk · Anonymized NSE Research Environment · No
-          real capital or live execution.
+          SignalDesk · Signal in the Noise · Yahoo Finance NSE (.NS / ^NSEI) + Paper Portfolio
+          Simulation · Not investment advice.
         </footer>
       </div>
     </div>

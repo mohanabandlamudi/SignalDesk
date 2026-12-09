@@ -1,22 +1,24 @@
-# SignalDesk — Evidence-Backed AI Investment Research Desk
+# SignalDesk — Autonomous AI Research Desk
 
-Built for the **PromptWaves AI Research Desk Challenge** (anonymized NSE equities, pre-cutoff `Time T` historical window, sealed `T+1..T+28` evaluation).
+Full-stack AI stock market research desk for Indian NSE equities (`.NS` tickers & `^NSEI` NIFTY 50 benchmark), built for the **PromptWaves Hackathon — Signal in the Noise**.
+
+> **Disclaimer:** SignalDesk is for educational research and paper-portfolio simulation only. It does not provide investment advice, guarantee returns, or connect to live brokerages.
 
 ## Workspace Structure
 
 ```text
 signaldesk/
-├── frontend/               # Person 4 — React + Vite + Tailwind + TypeScript UI
+├── frontend/               # React + Vite + Tailwind + TypeScript UI
 │   ├── src/
-│   │   ├── components/     # Shared Layout shell, GuardrailBanner, UI primitives
-│   │   ├── data/           # Deterministic pre-T mock dataset for offline UI dev
-│   │   ├── hooks/          # Data fetching hook with live/mock fallback
-│   │   ├── pages/          # Dashboard, Company Research, Agent Debate, Portfolio, Shock Room
-│   │   ├── services/       # Express backend API client (/api/*)
-│   │   └── types/          # Shared TypeScript interfaces for frontend & backend alignment
+│   │   ├── components/     # Layout shell, GuardrailBanner, CompanySelector, UI primitives
+│   │   ├── data/           # NSE fallback dataset (RELIANCE, HDFCBANK, SUNPHARMA, TCS, INFY, TATAMOTORS)
+│   │   ├── hooks/          # Data fetching hook with abort-safe updates
+│   │   ├── pages/          # Dashboard, Company Research, Agent Debate, Portfolio & Trading, Shock Room
+│   │   ├── services/       # Express backend API client (/api/*) with sandbox fallback
+│   │   └── types/          # Shared TypeScript interfaces aligned with backend models
+│   ├── vercel.json         # SPA rewrite rules for Vercel deployment
 │   └── package.json
-├── backend/                # Persons 1, 2, 3 — Express + TypeScript + SQLite + Agents
-├── scripts/                # Market data utilities (fetch_market_data.py)
+├── backend/                # Node.js + Express + MongoDB + OpenAI multi-agent engine
 └── .env.example
 ```
 
@@ -28,23 +30,34 @@ npm install
 npm run dev
 ```
 
-The frontend runs on `http://localhost:5173` and automatically proxies `/api/*` requests to `http://localhost:4000` (configurable via `VITE_API_BASE_URL`). When the backend is not yet running, the UI transparently falls back to **Sandbox Preview Data** so every page and the **Market Shock Room** remain testable.
+Runs on `http://localhost:5173` and proxies `/api/*` to `http://localhost:4000` (or `VITE_API_BASE_URL` in production). When the backend is offline, the UI transparently runs in **Sandbox Preview Data** mode so all pages, paper trading (`BUY`/`SELL`/`Reset`), and Market Shock Room simulations remain interactive.
 
-## Backend API Contract (For Persons 1–3 Integration)
-
-All JSON shapes are typed in `frontend/src/types/signaldesk.ts`.
+## Backend API Endpoints Integrated
 
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
-| `/api/market/overview` | `GET` | Benchmark summary, rolling Brier score, citation faithfulness, blocked count |
-| `/api/companies` | `GET` | Anonymized company watchlist with 4W probability & audit counts |
-| `/api/research/history` | `GET` | Immutable pre-T forecast snapshots & post-T Brier scores |
-| `/api/research/:companyCode` | `GET` | Full company report, charts, calibrated forecast, citations, 4-agent debate |
-| `/api/portfolio` | `GET` | Paper portfolio holdings, 10%/30%/15% limits, sector exposure, stress tests |
-| `/api/shock/history` | `GET` | Past Market Shock Room audit entries |
-| `/api/shock/analyze` | `POST` | Submit live event/document for credibility check, injection defense & reassessment |
+| `/api/health` | `GET` | API, MongoDB, and LLM configuration status |
+| `/api/companies` | `GET` | List NSE companies & metrics |
+| `/api/market-data/sync/:symbol` | `POST` | Sync live NSE `.NS` OHLCV + NIFTY 50 metrics |
+| `/api/feed?symbol=RELIANCE` | `GET` | List feed items with manipulation scan status |
+| `/api/feed/shock-presets?symbol=RELIANCE` | `GET` | Pre-built Market Shock test payloads |
+| `/api/feed` | `POST` | Add a feed item (runs manipulation guard immediately) |
+| `/api/research/execute` | `POST` | Run 3-analyst debate (`BullAnalyst`, `BearAnalyst`, `MacroForensicAnalyst`) + `JudgeAgent` |
+| `/api/research` & `/api/research/:runId` | `GET` | List or inspect research runs + MongoDB `Evidence` |
+| `/api/research/:runId/shock` | `POST` | Inject live shock and re-run analysis (`before` vs `after`) |
+| `/api/portfolio` | `GET` | Paper holdings, sector exposure, drawdown circuit-breaker (`10%`), stress tests |
+| `/api/portfolio/trade` | `POST` | Execute risk-checked paper `BUY` / `SELL` (`20%` stock, `35%` sector, `10%` cash caps) |
+| `/api/portfolio/reset` | `POST` | Reset paper portfolio to `₹10,00,000` |
 
-## Educational Guardrails
+## Disclosures (Per PromptWaves Rules)
 
-- Strictly **simulated paper research** as of cutoff `Time T` (no live orders or guaranteed returns).
-- All factual claims require verifiable passage-level citations; uncorroborated rumours and prompt injections are quarantined.
+- **Market Data Sources Used:**
+  - Live Indian NSE equity quotes & historical OHLCV (`.NS` tickers) and the NIFTY 50 (`^NSEI`) benchmark via the **Yahoo Finance public chart API** (`https://query1.finance.yahoo.com/v8/finance/chart/`), persisted in MongoDB.
+- **Models & Stack Used:**
+  - **LLM Provider & Model:** OpenAI Chat Completions API (`gpt-4o-mini` by default) orchestrating parallel `BullAnalyst`, `BearAnalyst`, `MacroForensicAnalyst`, and `JudgeAgent` synthesis.
+  - **Frontend Stack:** React 19, Vite 6, TypeScript, Tailwind CSS v4, Recharts, React Router, Lucide React, and browser Web Speech API (`speechSynthesis`) for Hindi/English accessibility.
+  - **Backend Stack:** Node.js, Express, MongoDB/Mongoose (`SignalDesk-backend`).
+- **AI Coding Assistant Disclosure:**
+  - Built during the PromptWaves hackathon with coding assistance from **Antigravity (Gemini)** for frontend UI architecture, TypeScript API integration, and verification.
+- **Educational & Paper-Trading Guardrail:**
+  - SignalDesk is strictly an educational AI research and paper-portfolio simulation tool (`paperTradingOnly: true`). No real money, live brokerage integrations, or personalized investment recommendations are executed.

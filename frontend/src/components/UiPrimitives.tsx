@@ -128,10 +128,19 @@ export function ProbabilityMeter({
   label = 'Probability of Outperforming Benchmark',
 }: {
   probability: number;
-  band?: [number, number];
+  band?: [number, number] | null;
   label?: string;
 }) {
-  const pct = Math.round(probability * 100);
+  const normalized = Number.isFinite(probability)
+    ? Math.min(1, Math.max(0, probability > 1 ? probability / 100 : probability))
+    : 0;
+  const pct = Math.round(normalized * 100);
+  const safeBand: [number, number] | undefined = band
+    ? [
+        Math.min(1, Math.max(0, band[0] > 1 ? band[0] / 100 : band[0])),
+        Math.min(1, Math.max(0, band[1] > 1 ? band[1] / 100 : band[1])),
+      ]
+    : undefined;
   const barColor =
     pct >= 65
       ? 'bg-emerald-500'
@@ -146,14 +155,19 @@ export function ProbabilityMeter({
         <span className="text-sm font-semibold text-slate-100">{pct}%</span>
       </div>
       <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-        {band && (
+        {safeBand && (
           <div
             className="absolute top-0 bottom-0 bg-slate-600/45"
             style={{
-              left: `${Math.round(band[0] * 100)}%`,
-              width: `${Math.max(2, Math.round((band[1] - band[0]) * 100))}%`,
+              left: `${Math.round(Math.min(safeBand[0], safeBand[1]) * 100)}%`,
+              width: `${Math.max(
+                2,
+                Math.round(Math.abs(safeBand[1] - safeBand[0]) * 100)
+              )}%`,
             }}
-            title={`Uncertainty Band: ${Math.round(band[0] * 100)}%–${Math.round(band[1] * 100)}%`}
+            title={`Uncertainty Band: ${Math.round(Math.min(safeBand[0], safeBand[1]) * 100)}%–${Math.round(
+              Math.max(safeBand[0], safeBand[1]) * 100
+            )}%`}
           />
         )}
         <div
@@ -161,12 +175,12 @@ export function ProbabilityMeter({
           style={{ width: `${pct}%` }}
         />
       </div>
-      {band && (
+      {safeBand && (
         <div className="flex justify-between text-[11px] text-slate-500">
           <span>0%</span>
           <span>
-            Calibrated uncertainty range: {Math.round(band[0] * 100)}% –{' '}
-            {Math.round(band[1] * 100)}%
+            Calibrated uncertainty range: {Math.round(Math.min(safeBand[0], safeBand[1]) * 100)}% –{' '}
+            {Math.round(Math.max(safeBand[0], safeBand[1]) * 100)}%
           </span>
           <span>100%</span>
         </div>
@@ -181,13 +195,12 @@ export function GuardrailBanner() {
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-4 w-4 shrink-0 text-sky-400" />
         <span>
-          <strong>Educational Research & Paper Portfolio Only:</strong> Forecasts are calibrated
-          probabilities as of cutoff <strong>Time T</strong>—never guaranteed returns or personalized
-          investment advice.
+          <strong>Educational Research & Paper Portfolio Only:</strong> SignalDesk does not provide
+          investment advice, guarantee returns, or connect to live brokerages.
         </span>
       </div>
       <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-300">
-        SIMULATED MODE · NO LIVE ORDERS
+        PAPER SIMULATION · NO LIVE BROKER
       </span>
     </div>
   );

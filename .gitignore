@@ -17,7 +17,9 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+API.md
 
 # OS / Editor
 .DS_Store
 Thumbs.db
+PromptWaves Participant Handbook_1.pdf

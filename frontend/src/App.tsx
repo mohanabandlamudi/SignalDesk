@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { LoadingSkeleton } from './components/UiPrimitives';
-import { ApiSource, subscribeApiSource } from './services/api';
+import { ApiSource, getHealth, subscribeApiSource } from './services/api';
 
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
@@ -25,7 +25,9 @@ export function App() {
   const [apiSource, setApiSource] = useState<ApiSource | null>(null);
 
   useEffect(() => {
-    return subscribeApiSource(setApiSource);
+    const unsub = subscribeApiSource(setApiSource);
+    void getHealth();
+    return unsub;
   }, []);
 
   return (
@@ -36,9 +38,9 @@ export function App() {
             <Routes>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/research" element={<CompanyResearchPage />} />
-              <Route path="/research/:companyCode" element={<CompanyResearchPage />} />
+              <Route path="/research/:symbol" element={<CompanyResearchPage />} />
               <Route path="/debate" element={<AgentDebatePage />} />
-              <Route path="/debate/:companyCode" element={<AgentDebatePage />} />
+              <Route path="/debate/:symbol" element={<AgentDebatePage />} />
               <Route path="/portfolio" element={<PortfolioPage />} />
               <Route path="/shock" element={<MarketShockPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
