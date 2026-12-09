@@ -38,6 +38,7 @@ import {
   SectionHeader,
   VerificationBadge,
   formatSignedPct,
+  isSafeHttpUrl,
 } from '../components/UiPrimitives';
 import { useApiData } from '../hooks/useSignalDeskData';
 import {
@@ -814,7 +815,7 @@ export function CompanyResearchPage() {
                       </div>
                     </div>
                   </div>
-                  {selectedCitation.sourceUrl && (
+                  {isSafeHttpUrl(selectedCitation.sourceUrl) && (
                     <a
                       href={selectedCitation.sourceUrl}
                       target="_blank"

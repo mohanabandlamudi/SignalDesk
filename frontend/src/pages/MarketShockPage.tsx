@@ -55,23 +55,25 @@ export function MarketShockPage() {
 
   const presets = presetsState.data || SHOCK_PRESETS_MOCK;
 
+  const completedRuns = (runsState.data || []).filter((r) => r.status !== 'QUEUED');
+
   // If live backend runs exist and current runId isn't among them (e.g., initial mock ID), align to first valid run.
   useEffect(() => {
-    if (!runsState.data || runsState.data.length === 0) return;
-    const exists = runsState.data.some((r) => r.runId === form.runId);
+    if (completedRuns.length === 0) return;
+    const exists = completedRuns.some((r) => r.runId === form.runId);
     if (!exists) {
-      const bySymbol = runsState.data.find((r) => r.symbol === form.targetSymbol);
-      const chosen = bySymbol || runsState.data[0];
+      const bySymbol = completedRuns.find((r) => r.symbol === form.targetSymbol);
+      const chosen = bySymbol || completedRuns[0];
       setForm((prev) => ({
         ...prev,
         runId: chosen.runId,
         targetSymbol: chosen.symbol,
       }));
     }
-  }, [runsState.data, form.runId, form.targetSymbol]);
+  }, [completedRuns, form.runId, form.targetSymbol]);
 
   const handleSymbolChange = (newSymbol: string) => {
-    const match = (runsState.data || []).find((r) => r.symbol === newSymbol);
+    const match = completedRuns.find((r) => r.symbol === newSymbol);
     setForm((prev) => ({
       ...prev,
       targetSymbol: newSymbol,
@@ -80,7 +82,7 @@ export function MarketShockPage() {
   };
 
   const handleRunChange = (newRunId: string) => {
-    const match = (runsState.data || []).find((r) => r.runId === newRunId);
+    const match = completedRuns.find((r) => r.runId === newRunId);
     setForm((prev) => ({
       ...prev,
       runId: newRunId,
@@ -92,7 +94,7 @@ export function MarketShockPage() {
     const preset = presets.find((p) => p.id === presetId);
     if (!preset) return;
     const nextSymbol = preset.targetSymbol || form.targetSymbol;
-    const match = (runsState.data || []).find((r) => r.symbol === nextSymbol);
+    const match = completedRuns.find((r) => r.symbol === nextSymbol);
 
     setForm((prev) => ({
       ...prev,

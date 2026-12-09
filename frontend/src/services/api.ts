@@ -574,7 +574,7 @@ function mapShockResponse(raw: any): ShockAnalysisResult {
   const probAfter = typeof afterRun.forecast?.probability === 'number' ? afterRun.forecast.probability : probBefore;
 
   return {
-    id: String(shockItem._id || afterRun._id || `shock-${Date.now()}`),
+    id: String(afterRun._id || shockItem._id || `shock-${Date.now()}`),
     runId,
     submittedAt: shockItem.publishedAt ? String(shockItem.publishedAt).slice(0, 16).replace('T', ' ') : 'Live Re-Run',
     title: shockItem.title || 'Live Market Shock',
@@ -803,7 +803,7 @@ export async function getCompanyDetails(symbol: string): Promise<ApiResult<Watch
     () => sandboxWatchlist.find((w) => w.symbol === clean) || null,
     undefined,
     DEFAULT_TIMEOUT_MS,
-    true,
+    false,
     (raw) => {
       const item = unwrapEnvelope<any>(raw);
       return item ? mapCompany(item) : null;

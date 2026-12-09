@@ -9,7 +9,13 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { CompanySelector } from '../components/CompanySelector';
-import { Card, ErrorState, LoadingSkeleton, SectionHeader } from '../components/UiPrimitives';
+import {
+  Card,
+  ErrorState,
+  LoadingSkeleton,
+  SectionHeader,
+  isSafeHttpUrl,
+} from '../components/UiPrimitives';
 import { useApiData } from '../hooks/useSignalDeskData';
 import { getCompanyReport, getWatchlist } from '../services/api';
 import { AgentPerspective } from '../types/signaldesk';
@@ -218,7 +224,7 @@ export function AgentDebatePage() {
                     <div className="mt-2.5 rounded-lg border border-emerald-500/30 bg-slate-950/90 p-3 text-xs">
                       <div className="flex items-center justify-between gap-2 text-[11px] text-emerald-300">
                         <span className="font-semibold">{activeCit.sourceName}</span>
-                        {activeCit.sourceUrl && (
+                        {isSafeHttpUrl(activeCit.sourceUrl) && (
                           <a
                             href={activeCit.sourceUrl}
                             target="_blank"

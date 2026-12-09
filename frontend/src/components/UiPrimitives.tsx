@@ -211,6 +211,16 @@ export function formatSignedPct(value: number, decimals = 1): string {
   return `${prefix}${value.toFixed(decimals)}%`;
 }
 
+export function isSafeHttpUrl(url?: string | null): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function ErrorState({
   message,
   onRetry,
